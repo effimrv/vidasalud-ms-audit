@@ -3,6 +3,7 @@ package com.vidasalud.audit.auditoria;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 
 /**
@@ -36,7 +37,7 @@ public class TimelinePublisher {
         }
     }
 
-    static String clave(EntradaAuditoria entrada) {
+    static @NonNull String clave(EntradaAuditoria entrada) {
         return entrada.citaId() + ":" + entrada.tipo() + ":" + entrada.ocurridoEn();
     }
 }

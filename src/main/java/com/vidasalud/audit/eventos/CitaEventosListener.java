@@ -7,6 +7,7 @@ import org.apache.kafka.common.TopicPartition;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.lang.NonNull;
 import org.springframework.kafka.listener.ConsumerSeekAware;
 import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.messaging.handler.annotation.Header;
@@ -55,7 +56,7 @@ public class CitaEventosListener implements ConsumerSeekAware {
     }
 
     @Override
-    public void onPartitionsAssigned(Map<TopicPartition, Long> asignaciones, ConsumerSeekCallback callback) {
+    public void onPartitionsAssigned(@NonNull Map<TopicPartition, Long> asignaciones, @NonNull ConsumerSeekCallback callback) {
         Set<TopicPartition> nuevas = asignaciones.keySet().stream()
                 .filter(reprocesadas::add)
                 .collect(Collectors.toSet());

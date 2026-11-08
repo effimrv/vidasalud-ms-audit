@@ -1,6 +1,7 @@
 package com.vidasalud.audit.auditoria;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.lang.NonNull;
 
 import java.util.Map;
 
@@ -9,7 +10,8 @@ import java.util.Map;
  * Política compact,delete: se conserva el último registro por clave y se borra lo más viejo que la retención.
  */
 @ConfigurationProperties(prefix = "vidasalud.kafka.topicos.timeline")
-public record KafkaTimelineProperties(String nombre, int particiones, short replicas, Map<String, String> configuracion) {
+public record KafkaTimelineProperties(@NonNull String nombre, int particiones, short replicas,
+                                      @NonNull Map<String, String> configuracion) {
 
     public KafkaTimelineProperties {
         if (nombre == null || nombre.isBlank()) {
