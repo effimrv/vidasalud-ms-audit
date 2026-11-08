@@ -16,4 +16,5 @@ public record EntradaAuditoria(
         Long boxId,
         Instant ocurridoEn,
         int particion,
-        long offset) {}
+        long offset,
+        String responsable) {}

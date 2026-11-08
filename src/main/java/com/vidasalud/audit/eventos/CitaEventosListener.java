@@ -49,7 +49,7 @@ public class CitaEventosListener implements ConsumerSeekAware {
                         @Header(KafkaHeaders.OFFSET) long offset) {
         if (auditoria.registrar(evento, particion, offset)) {
             EntradaAuditoria entrada = new EntradaAuditoria(evento.citaId(), evento.tipo(), evento.estado(),
-                    evento.servicioId(), evento.boxId(), evento.ocurridoEn(), particion, offset);
+                    evento.servicioId(), evento.boxId(), evento.ocurridoEn(), particion, offset, evento.responsable());
             timeline.publicar(entrada);
         }
     }
