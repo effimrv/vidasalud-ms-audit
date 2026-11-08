@@ -1,0 +1,88 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: vidasalud-ms-audit
+  kafka:
+    # Brokers del clúster (docker-compose de vidasalud-infra). Dentro de Docker: kafka1:29092,kafka2:29092,kafka3:29092.
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # ErrorHandlingDeserializer: un JSON malformado no detiene el consumidor; se envía al DLT.
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      auto-offset-reset: earliest
+      max-poll-records: 100
+      heartbeat-interval: 3s
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.value.default.type: com.vidasalud.audit.eventos.CitaEvento
+        spring.json.trusted.packages: com.vidasalud.audit.eventos
+        spring.json.use.type.headers: false
+        # Asignación cooperativa: un rebalanceo no detiene a todos los consumidores del grupo.
+        partition.assignment.strategy: org.apache.kafka.clients.consumer.CooperativeStickyAssignor
+        session.timeout.ms: 30000
+        max.poll.interval.ms: 300000
+    producer:
+      # Publica el timeline en audit.timeline (y en el DLT si hiciera falta).
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      batch-size: 16384
+      compression-type: lz4
+      properties:
+        enable.idempotence: true
+        linger.ms: 5
+        max.block.ms: 3000
+        request.timeout.ms: 3000
+        delivery.timeout.ms: 10000
+        spring.json.add.type.headers: false
+    listener:
+      ack-mode: record
+      concurrency: 3
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: https://login.microsoftonline.com/49cd374a-62d5-4d3d-851e-69058d58e3b5/discovery/v2.0/keys
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+
+vidasalud:
+  jwt:
+    emisores: https://login.microsoftonline.com/49cd374a-62d5-4d3d-851e-69058d58e3b5/v2.0,https://sts.windows.net/49cd374a-62d5-4d3d-851e-69058d58e3b5/
+    audiencias: 2c70c5bc-6b56-4564-bca4-ec0821f3cefa,api://2c70c5bc-6b56-4564-bca4-ec0821f3cefa
+  seguridad:
+    habilitada: ${SEGURIDAD_HABILITADA:true}
+  kafka:
+    topicos:
+      citas:
+        nombre: appointments.events
+        sufijo-dlt: .DLT
+        particiones: 3
+        replicas: 3
+      timeline:
+        nombre: audit.timeline
+        particiones: 3
+        replicas: 3
+        # Compactación por clave (último estado de cada evento) y borrado por antigüedad: 14 días de historial.
+        configuracion:
+          cleanup.policy: compact,delete
+          retention.ms: "1209600000"
+          min.insync.replicas: "2"
+    grupos:
+      # Grupo propio: ms-report consume el mismo tópico con su grupo, así ambos reciben todos los eventos.
+      auditoria: vidasalud-audit
+    reintentos:
+      intervalo-ms: 1000
+      maximo: 2
+    # Cantidad máxima de eventos recientes que se guardan en memoria para la consulta general.
+    capacidad-recientes: 200
