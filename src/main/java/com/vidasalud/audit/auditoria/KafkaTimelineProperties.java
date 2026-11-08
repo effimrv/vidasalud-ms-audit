@@ -20,6 +20,5 @@ public record KafkaTimelineProperties(@NonNull String nombre, int particiones, s
         if (particiones < 1 || replicas < 1) {
             throw new IllegalStateException("El tópico " + nombre + " necesita particiones y réplicas mayores que 0");
         }
-        configuracion = configuracion == null ? Map.of() : Map.copyOf(configuracion);
     }
 }
