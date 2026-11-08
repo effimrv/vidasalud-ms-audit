@@ -44,7 +44,7 @@ public class AuditoriaService {
             return false;
         }
         timeline.add(entrada);
-        timeline.sort(Comparator.comparing(EntradaAuditoria::ocurridoEn,
+        timeline.sort((a, b) -> Objects.compare(a.ocurridoEn(), b.ocurridoEn(),
                 Comparator.nullsFirst(Comparator.naturalOrder())));
 
         recientes.addFirst(entrada);

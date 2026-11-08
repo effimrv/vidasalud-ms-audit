@@ -35,7 +35,7 @@ public class KafkaTimelineConfig {
     /** Productor con fechas ISO-8601 y sin cabeceras de tipo Java. */
     @Bean
     public KafkaTemplate<String, EntradaAuditoria> kafkaTemplate(KafkaProperties propiedades, ObjectMapper objectMapper) {
-        Map<String, Object> config = propiedades.buildProducerProperties();
+        Map<String, Object> config = propiedades.buildProducerProperties(null);
         config.remove(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG);
         config.remove(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG);
         // Los ajustes JSON los fija el código (setter); no pueden venir también de las propiedades.

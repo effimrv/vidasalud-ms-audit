@@ -10,6 +10,8 @@ import java.time.Instant;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/** Los comodines y los extractores de AssertJ no declaran nulabilidad: se silencia ese aviso del IDE. */
+@SuppressWarnings("null")
 class AuditoriaServiceTest {
 
     private AuditoriaService auditoria;
