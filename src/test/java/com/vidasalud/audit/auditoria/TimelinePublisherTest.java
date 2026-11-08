@@ -36,7 +36,7 @@ class TimelinePublisherTest {
     @Test
     void publicaLaEntradaEnElTimelineConUnaClavePorEvento() {
         Instant instante = Instant.parse("2026-11-08T10:00:00Z");
-        EntradaAuditoria entrada = new EntradaAuditoria(7L, "CREADA", "SOLICITADA", 1L, null, instante, 2, 40L);
+        EntradaAuditoria entrada = new EntradaAuditoria(7L, "CREADA", "SOLICITADA", 1L, null, instante, 2, 40L, "Paciente");
 
         publisher.publicar(entrada);
 
@@ -49,7 +49,7 @@ class TimelinePublisherTest {
                 .thenThrow(new IllegalStateException("sin brokers"));
 
         assertThatCode(() -> publisher.publicar(
-                new EntradaAuditoria(1L, "CERRADA", "CERRADA", 1L, 2L, Instant.now(), 0, 0L)))
+                new EntradaAuditoria(1L, "CERRADA", "CERRADA", 1L, 2L, Instant.now(), 0, 0L, "Sistema")))
                 .doesNotThrowAnyException();
     }
 }

@@ -57,11 +57,11 @@ class AuditoriaServiceTest {
 
     @Test
     void unEventoSinCitaSeRechazaComoMensajeInvalido() {
-        assertThatThrownBy(() -> auditoria.registrar(new CitaEvento("CREADA", null, null, null, null, Instant.now()), 0, 0L))
+        assertThatThrownBy(() -> auditoria.registrar(new CitaEvento("CREADA", null, null, null, null, Instant.now(), null), 0, 0L))
                 .isInstanceOf(MensajeInvalidoException.class);
     }
 
     private static CitaEvento evento(Long citaId, String tipo, String ocurridoEn) {
-        return new CitaEvento(tipo, citaId, 1L, 1L, tipo, Instant.parse(ocurridoEn));
+        return new CitaEvento(tipo, citaId, 1L, 1L, tipo, Instant.parse(ocurridoEn), "Sistema");
     }
 }

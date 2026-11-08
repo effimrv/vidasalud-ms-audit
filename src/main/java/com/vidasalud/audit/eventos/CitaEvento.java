@@ -16,4 +16,5 @@ public record CitaEvento(
         Long servicioId,
         Long boxId,
         String estado,
-        Instant ocurridoEn) {}
+        Instant ocurridoEn,
+        String responsable) {}

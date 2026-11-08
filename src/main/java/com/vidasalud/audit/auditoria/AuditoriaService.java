@@ -35,7 +35,7 @@ public class AuditoriaService {
             throw new MensajeInvalidoException("Evento sin citaId o tipo (partición " + particion + ", offset " + offset + ")");
         }
         EntradaAuditoria entrada = new EntradaAuditoria(evento.citaId(), evento.tipo(), evento.estado(),
-                evento.servicioId(), evento.boxId(), evento.ocurridoEn(), particion, offset);
+                evento.servicioId(), evento.boxId(), evento.ocurridoEn(), particion, offset, evento.responsable());
 
         List<EntradaAuditoria> timeline = porCita.computeIfAbsent(evento.citaId(), id -> new ArrayList<>());
         boolean duplicada = timeline.stream().anyMatch(e ->
